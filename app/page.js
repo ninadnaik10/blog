@@ -1,35 +1,24 @@
-import fs from "fs";
 import getPostMetaData from "../components/getPostMetaData";
 import PostPreview from "../components/PostPreview";
-import PostMetadata from "../components/PostMetadata";
-import Background from "@/components/Background";
-
-// const getPostMetaData = () => {
-//   const folder = "posts/";
-//   const files = fs.readdirSync(folder);
-//   const markdownFiles = files.filter((fn) => fn.endsWith(".md"));
-//   const slugs = markdownFiles.map((fn) => fn.replace(".md", ""));
-// };
 
 export default function Home() {
-  const postMetaData = getPostMetaData();
-  const postPreviews = postMetaData.map((post) => (
+  const postPreviews = getPostMetaData().map((post) => (
     <PostPreview key={post.slug} {...post} />
   ));
-  // const quotes = quoteApi();
+
   return (
-    <>
-      {/* <Background {...quotes}/> */}
-      <div className="posts-div">
-        <div className="blog-post">
-          <h1 className="blog-title first">Thoughts</h1>
-          <p className="blog-info thought-info">
-            My goal with this blog is to share my thoughts and review some
-            educational stuffs. It can be books, academics, technology, etc.
-          </p>
-          {postPreviews}
-        </div>
+    <div className="posts-div">
+      <div className="blog-post">
+        <h1 className="blog-title first">Ninad Naik&apos;s essays and notes</h1>
+        <p className="blog-info thought-info">
+          This is Ninad Naik&apos;s personal blog of essays and notes on
+          learning, books, and technology. The posts share what he was reading
+          and thinking about, from focus and social media to Linux,
+          cryptocurrency, and everyday tools. Technical writing lives separately
+          at tech.ninadnaik.me.
+        </p>
+        {postPreviews}
       </div>
-    </>
+    </div>
   );
 }

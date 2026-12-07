@@ -2,68 +2,116 @@ import fs from "fs";
 import Markdown from "markdown-to-jsx";
 import matter from "gray-matter";
 import getPostMetaData from "@/components/getPostMetaData";
-import Background from "@/components/Background";
 import BlogHead from "@/components/BlogHead";
 import { format } from "date-fns";
-import { remark } from "remark";
-import remarkToc from "remark-toc";
-import { read } from "to-vfile";
+import { PERSON_ID, SITE, fitDescription, fitTitle } from "@/lib/site";
 
 const getPostContent = (slug) => {
-  const folder = "posts/";
-  const file = `${folder}${slug}.md`;
-  const content = fs.readFileSync(file, "utf8");
-  // const contentToc = remark()
-  // .use(remarkToc)
-  // .process(content)
-  // console.log(contentToc)
-  const matterResult = matter(content);
-  // console.log(matterResult)
-  // debugger;
-  return matterResult;
+  const content = fs.readFileSync(`posts/${slug}.md`, "utf8");
+  return matter(content);
 };
 
 export const generateStaticParams = async () => {
-  const posts = getPostMetaData();
-  return posts.map((post) => ({
+  return getPostMetaData().map((post) => ({
     slug: post.slug,
   }));
 };
 
 export async function generateMetadata({ params }) {
+  const post = getPostContent(params.slug);
+  const title = fitTitle(post.data.title);
+  const description = fitDescription(post.data.subtitle, post.content);
+  const url = `${SITE}/blog/${params.slug}`;
   return {
-    title: getPostContent(params.slug).data.title + " - Ninad's Blog",
-    description: getPostContent(params.slug).data.subtitle,
+    title,
+    description,
+    alternates: { canonical: url },
     openGraph: {
-      title: getPostContent(params.slug).data.title + " - Ninad's Blog",
-      description: getPostContent(params.slug).data.subtitle,
-      images: ["/blog_logo.png"],
+      title,
+      description,
+      url,
+      type: "article",
+      images: [
+        {
+          url: "/blog_logo.png",
+          width: 2880,
+          height: 1670,
+          alt: post.data.title,
+        },
+      ],
     },
     twitter: {
-      title: getPostContent(params.slug).data.title + " - Ninad's Blog",
-      description: getPostContent(params.slug).data.subtitle,
+      card: "summary_large_image",
+      title,
+      description,
       images: ["/blog_logo.png"],
     },
   };
 }
 
-export default function BlogPage(props) {
-  const slug = props.params.slug;
-  const postContent = getPostContent(slug);
-  const headProps = {
-    title: postContent.data.title,
-    // dateText: "Posted on " + format(Date.parse(postContent.data.date), "LLLL d, yyyy"),
+export default function BlogPage({ params }) {
+  const postContent = getPostContent(params.slug);
+  const url = `${SITE}/blog/${params.slug}`;
+  const description = fitDescription(
+    postContent.data.subtitle,
+    postContent.content,
+  );
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BlogPosting",
+        "@id": `${url}#post`,
+        headline: postContent.data.title,
+        description,
+        datePublished: postContent.data.date,
+        url,
+        mainEntityOfPage: url,
+        author: { "@id": PERSON_ID },
+        publisher: { "@id": PERSON_ID },
+        isPartOf: { "@id": `${SITE}/#blog` },
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${url}#breadcrumbs`,
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "Essays",
+            item: `${SITE}/`,
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: postContent.data.title,
+            item: url,
+          },
+        ],
+      },
+    ],
   };
-  return (
-    <>
-      {/* <Background {...bgProps}/> */}
-      <div className="post-body">
-        <div className="post-inner">
-          <BlogHead {...headProps} />
 
-          <Markdown>{postContent.content}</Markdown>
-        </div>
+  return (
+    <div className="post-body">
+      <div className="post-inner">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+        />
+        <BlogHead
+          title={postContent.data.title}
+          dateText={
+            postContent.data.date
+              ? `Posted on ${format(Date.parse(postContent.data.date), "LLLL d, yyyy")}`
+              : ""
+          }
+        />
+        {postContent.data.subtitle ? (
+          <p className="blog-info">{postContent.data.subtitle}</p>
+        ) : null}
+        <Markdown>{postContent.content}</Markdown>
       </div>
-    </>
+    </div>
   );
 }

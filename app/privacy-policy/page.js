@@ -1,3 +1,18 @@
+import { SITE } from "@/lib/site";
+
+export const metadata = {
+  title: "Privacy Policy: How This Blog Handles Personal Data",
+  description:
+    "How blog.ninadnaik.me collects, protects, and uses personal information, and the choices readers have about their own data.",
+  alternates: { canonical: `${SITE}/privacy-policy` },
+  openGraph: {
+    title: "Privacy Policy: How This Blog Handles Personal Data",
+    description:
+      "How blog.ninadnaik.me collects, protects, and uses personal information, and the choices readers have about their own data.",
+    url: `${SITE}/privacy-policy`,
+  },
+};
+
 export default function PrivacyPolicy() {
   return (
     <div className="post-body">
